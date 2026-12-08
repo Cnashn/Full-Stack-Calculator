@@ -20,5 +20,5 @@ func NewRouter(logger *slog.Logger) http.Handler {
 	mux.HandleFunc("/api", notFound)
 	mux.HandleFunc("GET /healthz", health)
 
-	return mux
+	return securityHeaders(logRequests(logger, recoverPanics(logger, mux)))
 }
