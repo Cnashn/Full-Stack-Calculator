@@ -40,7 +40,7 @@ func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
 			"method", r.Method,
 			"path", r.URL.Path,
 			"status", rec.status,
-			"duration", time.Since(start),
+			"duration_ms", float64(time.Since(start).Microseconds())/1000,
 		)
 	})
 }

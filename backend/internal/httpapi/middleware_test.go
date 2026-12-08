@@ -39,7 +39,7 @@ func TestLogRequestsRecordsStatusAndNeverTheBody(t *testing.T) {
 	serve(router, http.MethodPost, "/api/v1/divide", `{"a":"424242","b":"0"}`)
 
 	line := logs.String()
-	for _, want := range []string{"method=POST", "path=/api/v1/divide", "status=422", "duration="} {
+	for _, want := range []string{"method=POST", "path=/api/v1/divide", "status=422", "duration_ms="} {
 		if !strings.Contains(line, want) {
 			t.Errorf("log %q does not contain %q", line, want)
 		}
