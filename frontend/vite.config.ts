@@ -16,7 +16,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
-      reporter: ['text', 'html', ['text', { file: 'coverage.txt' }]],
+      reporter: ['text', 'html', ['text', { file: 'coverage.txt', maxCols: 120 }]],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },
