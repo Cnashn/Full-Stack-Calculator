@@ -42,3 +42,16 @@ func TestFromDomainErrorHidesUnknownErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestFromDomainErrorReturnsAFreshValueEveryTime(t *testing.T) {
+	for _, err := range []error{errors.New("unknown"), calculator.ErrInvalidOperand} {
+		first, _ := fromDomainError(err)
+		original := first.Message
+		first.Message = `field "a": ` + first.Message
+
+		second, _ := fromDomainError(err)
+		if second == first || second.Message != original {
+			t.Errorf("fromDomainError(%v) shares state between calls: second message = %q, want %q", err, second.Message, original)
+		}
+	}
+}

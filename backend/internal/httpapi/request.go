@@ -45,7 +45,12 @@ func decodeBody(w http.ResponseWriter, r *http.Request, dst any) *apiError {
 	if err := dec.Decode(dst); err != nil {
 		return fromDecodeError(err)
 	}
-	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+	err := dec.Decode(&struct{}{})
+	var maxBytesErr *http.MaxBytesError
+	if errors.As(err, &maxBytesErr) {
+		return fromDecodeError(err)
+	}
+	if !errors.Is(err, io.EOF) {
 		return newAPIError(http.StatusBadRequest, "INVALID_JSON", "request body must contain a single JSON object")
 	}
 	return nil

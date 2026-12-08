@@ -26,6 +26,7 @@ func TestReadOperands(t *testing.T) {
 		{name: "missing content type", contentType: "-", body: `{"a":"9"}`, arity: unary, wantStatus: 415, wantCode: "UNSUPPORTED_MEDIA_TYPE"},
 		{name: "form content type, like plain curl -d", contentType: "application/x-www-form-urlencoded", body: `{"a":"9"}`, arity: unary, wantStatus: 415, wantCode: "UNSUPPORTED_MEDIA_TYPE"},
 
+		{name: "body too large after a valid object", body: `{"a":"1"}` + strings.Repeat(" ", maxBodyBytes), arity: unary, wantStatus: 413, wantCode: "BODY_TOO_LARGE"},
 		{name: "body too large", body: `{"a":"` + strings.Repeat("1", maxBodyBytes) + `"}`, arity: unary, wantStatus: 413, wantCode: "BODY_TOO_LARGE"},
 
 		{name: "empty body", body: ``, arity: unary, wantStatus: 400, wantCode: "INVALID_JSON"},
