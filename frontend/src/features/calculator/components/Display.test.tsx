@@ -21,6 +21,16 @@ describe('Display', () => {
     expect(screen.getByRole('status')).toHaveAttribute('tabindex', '0')
   })
 
+  it('scrolls a long value to its newest digits', () => {
+    const { rerender } = render(<Display {...idle} value="1" />)
+    const output = screen.getByRole('status')
+    Object.defineProperty(output, 'scrollWidth', { value: 900 })
+
+    rerender(<Display {...idle} value={'1'.repeat(40)} />)
+
+    expect(output.scrollLeft).toBe(900)
+  })
+
   it('shows negative numbers with a real minus sign', () => {
     render(<Display {...idle} value="-5" />)
 
