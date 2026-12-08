@@ -21,7 +21,7 @@ export function Display({ value, expression, spokenExpression, pending, errorMes
         aria-atomic="true"
         tabIndex={0}
         title={shown}
-        className={`block overflow-x-auto whitespace-nowrap rounded text-right font-light tabular-nums text-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${displaySizeClass(value)}`}
+        className={`block overflow-x-auto whitespace-nowrap rounded text-right font-light tabular-nums text-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${displaySizeClass(value)}`}
       >
         {shown}
       </output>
