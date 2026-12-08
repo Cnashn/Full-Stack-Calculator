@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/Cnashn/Full-Stack-Calculator/backend/internal/httpapi"
+	"github.com/Cnashn/Full-Stack-Calculator/backend/internal/web"
 )
 
 const (
@@ -46,7 +47,7 @@ func run(ctx context.Context, getenv func(string) string, logOutput io.Writer) e
 		return fmt.Errorf("listen on port %s: %w", port, err)
 	}
 
-	server := newServer(httpapi.NewRouter(logger), logger)
+	server := newServer(httpapi.NewRouter(logger, web.Files()), logger)
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.Serve(listener) }()
 	logger.Info("server started", "addr", listener.Addr().String())

@@ -34,7 +34,7 @@ func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 
 func TestLogRequestsRecordsStatusAndNeverTheBody(t *testing.T) {
 	logger, logs := bufferLogger()
-	router := NewRouter(logger)
+	router := NewRouter(logger, testStatic)
 
 	serve(router, http.MethodPost, "/api/v1/divide", `{"a":"424242","b":"0"}`)
 

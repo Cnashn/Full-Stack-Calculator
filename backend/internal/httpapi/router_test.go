@@ -9,12 +9,18 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/Cnashn/Full-Stack-Calculator/backend/internal/calculator"
 )
 
+var testStatic = fstest.MapFS{
+	"index.html":    {Data: []byte("<p>calculator</p>")},
+	"assets/app.js": {Data: []byte("console.log(1)")},
+}
+
 func newTestRouter() http.Handler {
-	return NewRouter(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	return NewRouter(slog.New(slog.NewTextHandler(io.Discard, nil)), testStatic)
 }
 
 func serve(handler http.Handler, method, path, body string) *httptest.ResponseRecorder {

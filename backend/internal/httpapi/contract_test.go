@@ -10,6 +10,7 @@ import (
 	"os"
 	"reflect"
 	"testing"
+	"testing/fstest"
 
 	"github.com/Cnashn/Full-Stack-Calculator/backend/internal/httpapi"
 )
@@ -58,7 +59,7 @@ func send(t *testing.T, baseURL string, ex example) *http.Response {
 }
 
 func TestServerHonorsTheAPIContract(t *testing.T) {
-	server := httptest.NewServer(httpapi.NewRouter(slog.New(slog.NewTextHandler(io.Discard, nil))))
+	server := httptest.NewServer(httpapi.NewRouter(slog.New(slog.NewTextHandler(io.Discard, nil)), fstest.MapFS{}))
 	defer server.Close()
 
 	for _, ex := range loadExamples(t) {
