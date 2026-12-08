@@ -1,0 +1,36 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Env
+.env
+.env.*
+
+# Go
+backend/bin/
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.log
+
+# Built frontend copied in for go:embed (placeholder is tracked)
+backend/internal/web/dist/*
+!backend/internal/web/dist/index.html
+
+# Tools
+graphify-out/
+.claude/settings.local.json
+
+# Coverage reports under docs/coverage/ ARE committed (deliverable)
+
+# Local AI rules (kept out of the repo)
+CLAUDE.md
+PROMPTS.md
