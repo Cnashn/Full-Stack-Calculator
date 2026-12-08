@@ -1,0 +1,13 @@
+.git
+.claude
+**/node_modules
+**/dist
+!backend/internal/web/dist/index.html
+frontend/coverage
+docs
+graphify-out
+CLAUDE.md
+PROMPTS.md
+README.md
+.env
+.env.*
