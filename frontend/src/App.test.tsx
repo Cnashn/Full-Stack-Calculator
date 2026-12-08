@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('shows the calculator heading', () => {
+  it('renders the calculator page', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: 'Calculator' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Keypad' })).toBeInTheDocument()
   })
 })
