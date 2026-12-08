@@ -1,32 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  MAX_INPUT_LENGTH,
-  calculatorReducer,
-  initialState,
-  type CalculatorAction,
-  type CalculatorState,
-  type Digit,
-} from './reducer'
-
-function toAction(key: string): CalculatorAction {
-  switch (key) {
-    case '.':
-      return { type: 'decimal' }
-    case '±':
-      return { type: 'toggleSign' }
-    case '⌫':
-      return { type: 'backspace' }
-    case 'C':
-      return { type: 'clear' }
-    default:
-      if (/^\d$/.test(key)) return { type: 'digit', digit: key as Digit }
-      throw new Error(`unknown test key ${key}`)
-  }
-}
-
-function press(keys: string, from: CalculatorState = initialState): CalculatorState {
-  return Array.from(keys).reduce((state, key) => calculatorReducer(state, toAction(key)), from)
-}
+import { press } from '../../test/calculatorKeys'
+import { MAX_INPUT_LENGTH, calculatorReducer, initialState, type CalculatorState } from './reducer'
 
 describe('calculatorReducer input', () => {
   it.each([
@@ -77,7 +51,7 @@ describe('calculatorReducer input', () => {
 })
 
 describe('calculatorReducer after a result is shown', () => {
-  const showingResult: CalculatorState = { display: '42', overwrite: true }
+  const showingResult: CalculatorState = { ...initialState, display: '42', overwrite: true }
 
   it.each([
     { keys: '7', display: '7' },
@@ -86,15 +60,15 @@ describe('calculatorReducer after a result is shown', () => {
     { keys: '±', display: '-42' },
     { keys: 'C', display: '0' },
   ])('"$keys" shows $display', ({ keys, display }) => {
-    expect(press(keys, showingResult).display).toBe(display)
+    expect(press(keys, { from: showingResult }).display).toBe(display)
   })
 
   it('keeps overwrite after ± so the next digit still starts a fresh number', () => {
-    expect(press('±', showingResult)).toEqual({ display: '-42', overwrite: true })
+    expect(press('±', { from: showingResult })).toMatchObject({ display: '-42', overwrite: true })
   })
 
   it('starts typing a fresh number after the first digit', () => {
-    expect(press('75', showingResult)).toEqual({ display: '75', overwrite: false })
+    expect(press('75', { from: showingResult })).toMatchObject({ display: '75', overwrite: false })
   })
 })
 
