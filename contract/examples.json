@@ -1,0 +1,107 @@
+[
+  {
+    "name": "add is exact for decimals",
+    "method": "POST", "path": "/api/v1/add", "body": { "a": "0.1", "b": "0.2" },
+    "status": 200, "response": { "result": "0.3" }
+  },
+  {
+    "name": "subtract",
+    "method": "POST", "path": "/api/v1/subtract", "body": { "a": "4", "b": "10" },
+    "status": 200, "response": { "result": "-6" }
+  },
+  {
+    "name": "multiply",
+    "method": "POST", "path": "/api/v1/multiply", "body": { "a": "2.5", "b": "4" },
+    "status": 200, "response": { "result": "10" }
+  },
+  {
+    "name": "divide rounds to 16 decimal places",
+    "method": "POST", "path": "/api/v1/divide", "body": { "a": "1", "b": "3" },
+    "status": 200, "response": { "result": "0.3333333333333333" }
+  },
+  {
+    "name": "power",
+    "method": "POST", "path": "/api/v1/power", "body": { "a": "2", "b": "-2" },
+    "status": 200, "response": { "result": "0.25" }
+  },
+  {
+    "name": "sqrt",
+    "method": "POST", "path": "/api/v1/sqrt", "body": { "a": "2" },
+    "status": 200, "response": { "result": "1.414213562373095" }
+  },
+  {
+    "name": "percent",
+    "method": "POST", "path": "/api/v1/percent", "body": { "a": "50" },
+    "status": 200, "response": { "result": "0.5" }
+  },
+  {
+    "name": "divide by zero",
+    "method": "POST", "path": "/api/v1/divide", "body": { "a": "1", "b": "0" },
+    "status": 422, "response": { "error": { "code": "DIVISION_BY_ZERO", "message": "cannot divide by zero" } }
+  },
+  {
+    "name": "square root of a negative number",
+    "method": "POST", "path": "/api/v1/sqrt", "body": { "a": "-4" },
+    "status": 422, "response": { "error": { "code": "NEGATIVE_SQRT", "message": "cannot take the square root of a negative number" } }
+  },
+  {
+    "name": "fractional exponent",
+    "method": "POST", "path": "/api/v1/power", "body": { "a": "4", "b": "0.5" },
+    "status": 422, "response": { "error": { "code": "EXPONENT_NOT_INTEGER", "message": "exponent must be a whole number" } }
+  },
+  {
+    "name": "exponent over the limit",
+    "method": "POST", "path": "/api/v1/power", "body": { "a": "9", "b": "999999999" },
+    "status": 422, "response": { "error": { "code": "EXPONENT_TOO_LARGE", "message": "exponent must be between -1000 and 1000" } }
+  },
+  {
+    "name": "zero to a negative power",
+    "method": "POST", "path": "/api/v1/power", "body": { "a": "0", "b": "-1" },
+    "status": 422, "response": { "error": { "code": "ZERO_TO_NEGATIVE_POWER", "message": "cannot raise zero to a negative power" } }
+  },
+  {
+    "name": "result with too many digits",
+    "method": "POST", "path": "/api/v1/power", "body": { "a": "99", "b": "1000" },
+    "status": 422, "response": { "error": { "code": "RESULT_TOO_LONG", "message": "result has more than 1000 digits" } }
+  },
+  {
+    "name": "operand is not a plain decimal",
+    "method": "POST", "path": "/api/v1/add", "body": { "a": "1e5", "b": "1" },
+    "status": 400, "response": { "error": { "code": "INVALID_OPERAND", "message": "field \"a\": operand must be a plain decimal number like 12, -3 or 0.5" } }
+  },
+  {
+    "name": "operand longer than 64 characters",
+    "method": "POST", "path": "/api/v1/sqrt", "body": { "a": "11111111111111111111111111111111111111111111111111111111111111111" },
+    "status": 400, "response": { "error": { "code": "OPERAND_TOO_LONG", "message": "field \"a\": operand must be at most 64 characters" } }
+  },
+  {
+    "name": "missing operand",
+    "method": "POST", "path": "/api/v1/add", "body": { "a": "1" },
+    "status": 400, "response": { "error": { "code": "MISSING_OPERAND", "message": "field \"b\" is required" } }
+  },
+  {
+    "name": "extra operand on a unary operation",
+    "method": "POST", "path": "/api/v1/sqrt", "body": { "a": "9", "b": "1" },
+    "status": 400, "response": { "error": { "code": "UNEXPECTED_OPERAND", "message": "field \"b\" is not used by this operation" } }
+  },
+  {
+    "name": "number instead of string",
+    "method": "POST", "path": "/api/v1/add", "body": { "a": 1, "b": "2" },
+    "status": 400, "response": { "error": { "code": "INVALID_JSON", "message": "field \"a\" must be a string, e.g. \"12.5\"" } }
+  },
+  {
+    "name": "unknown operation",
+    "method": "POST", "path": "/api/v1/modulo", "body": { "a": "7", "b": "2" },
+    "status": 404, "response": { "error": { "code": "NOT_FOUND", "message": "no such endpoint" } }
+  },
+  {
+    "name": "wrong method",
+    "method": "GET", "path": "/api/v1/add", "body": null,
+    "status": 405, "response": { "error": { "code": "METHOD_NOT_ALLOWED", "message": "use POST for this endpoint" } }
+  },
+  {
+    "name": "health check",
+    "method": "GET", "path": "/healthz", "body": null,
+    "status": 200, "response": { "status": "ok" }
+  }
+]
