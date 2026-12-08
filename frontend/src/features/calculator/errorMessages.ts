@@ -14,6 +14,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
 
   NETWORK_ERROR: "Can't reach the server. Check your connection",
   TIMEOUT: 'The server took too long. Try again',
+  RESULT_TOO_LONG_TO_CONTINUE: 'Result is too long to keep calculating',
 
   MISSING_OPERAND: SOMETHING_WENT_WRONG,
   UNEXPECTED_OPERAND: SOMETHING_WENT_WRONG,

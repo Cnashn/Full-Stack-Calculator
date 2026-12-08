@@ -18,6 +18,8 @@ const keyActions: Record<string, CalculatorAction> = {
   '÷': { type: 'operator', operation: 'divide' },
   '^': { type: 'operator', operation: 'power' },
   '=': { type: 'equals' },
+  '√': { type: 'unary', operation: 'sqrt' },
+  '%': { type: 'unary', operation: 'percent' },
 }
 
 export function keyAction(key: string): CalculatorAction {

@@ -28,14 +28,14 @@ describe('binary operations, left to right', () => {
   it('sends the pending operation when = is pressed', () => {
     const state = press('5+3=')
 
-    expect(state.inFlight).toEqual({ id: 1, request: { operation: 'add', a: '5', b: '3' }, nextOperation: null })
+    expect(state.inFlight).toEqual({ id: 1, request: { operation: 'add', a: '5', b: '3' }, nextOperation: null, keepsPending: false })
     expect(statusOf(state)).toBe('pending')
   })
 
   it('sends the pending operation and remembers the next one when chaining', () => {
     const state = press('2+3×')
 
-    expect(state.inFlight).toEqual({ id: 1, request: { operation: 'add', a: '2', b: '3' }, nextOperation: 'multiply' })
+    expect(state.inFlight).toEqual({ id: 1, request: { operation: 'add', a: '2', b: '3' }, nextOperation: 'multiply', keepsPending: false })
   })
 
   it('continues the chain with the result as the left operand', () => {

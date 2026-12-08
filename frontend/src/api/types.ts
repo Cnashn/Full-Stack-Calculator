@@ -28,7 +28,12 @@ export const SERVER_ERROR_CODES = [
   'INTERNAL_ERROR',
 ] as const
 
-export const CLIENT_ERROR_CODES = ['NETWORK_ERROR', 'TIMEOUT', 'UNEXPECTED_RESPONSE'] as const
+export const CLIENT_ERROR_CODES = [
+  'NETWORK_ERROR',
+  'TIMEOUT',
+  'UNEXPECTED_RESPONSE',
+  'RESULT_TOO_LONG_TO_CONTINUE',
+] as const
 
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number]
 export type ClientErrorCode = (typeof CLIENT_ERROR_CODES)[number]

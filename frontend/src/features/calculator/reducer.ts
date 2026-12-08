@@ -1,4 +1,4 @@
-import type { BinaryOperation, CalculationRequest, ErrorCode } from '../../api/types'
+import type { BinaryOperation, CalculationRequest, ErrorCode, UnaryOperation } from '../../api/types'
 
 export const MAX_INPUT_LENGTH = 64
 
@@ -13,11 +13,13 @@ export interface InFlightRequest {
   id: number
   request: CalculationRequest
   nextOperation: BinaryOperation | null
+  keepsPending: boolean
 }
 
 export interface CalculatorState {
   display: string
   overwrite: boolean
+  awaitingOperand: boolean
   pendingOperation: PendingOperation | null
   inFlight: InFlightRequest | null
   nextRequestId: number
@@ -33,6 +35,7 @@ export type CalculatorAction =
   | { type: 'backspace' }
   | { type: 'clear' }
   | { type: 'operator'; operation: BinaryOperation }
+  | { type: 'unary'; operation: UnaryOperation }
   | { type: 'equals' }
   | { type: 'resolved'; id: number; result: string }
   | { type: 'rejected'; id: number; code: ErrorCode }
@@ -40,6 +43,7 @@ export type CalculatorAction =
 export const initialState: CalculatorState = {
   display: '0',
   overwrite: false,
+  awaitingOperand: false,
   pendingOperation: null,
   inFlight: null,
   nextRequestId: 1,
@@ -83,12 +87,14 @@ export function calculatorReducer(state: CalculatorState, action: CalculatorActi
   }
 
   switch (action.type) {
-    case 'toggleSign':
-      return toggleSign(state)
     case 'backspace':
       return backspace(state)
+    case 'toggleSign':
+      return guardLength(state, toggleSign)
     case 'operator':
-      return chooseOperator(state, action.operation)
+      return guardLength(state, (s) => chooseOperator(s, action.operation))
+    case 'unary':
+      return guardLength(state, (s) => applyUnary(s, action.operation))
     case 'equals':
       return equals(state)
   }
@@ -98,32 +104,45 @@ function isCurrent(state: CalculatorState, id: number): boolean {
   return state.inFlight?.id === id
 }
 
+function isTooLongToUse(display: string): boolean {
+  return toOperand(display).length > MAX_INPUT_LENGTH
+}
+
+function guardLength(state: CalculatorState, next: (s: CalculatorState) => CalculatorState): CalculatorState {
+  return isTooLongToUse(state.display) ? applyError(state, 'RESULT_TOO_LONG_TO_CONTINUE') : next(state)
+}
+
 function clearError(state: CalculatorState): CalculatorState {
   return state.errorCode ? { ...state, errorCode: null } : state
 }
 
 function inputDigit(state: CalculatorState, digit: Digit): CalculatorState {
+  const typing = { ...state, awaitingOperand: false }
   if (state.overwrite) {
-    return { ...state, display: digit, overwrite: false }
+    return { ...typing, display: digit, overwrite: false }
   }
   if (state.display === '0' || state.display === '-0') {
-    return { ...state, display: state.display.replace('0', digit) }
+    return { ...typing, display: state.display.replace('0', digit) }
   }
-  return append(state, digit)
+  return append(typing, digit)
 }
 
 function inputDecimal(state: CalculatorState): CalculatorState {
+  const typing = { ...state, awaitingOperand: false }
   if (state.overwrite) {
-    return { ...state, display: '0.', overwrite: false }
+    return { ...typing, display: '0.', overwrite: false }
   }
   if (state.display.includes('.')) {
-    return state
+    return typing
   }
-  return append(state, '.')
+  return append(typing, '.')
 }
 
 function toggleSign(state: CalculatorState): CalculatorState {
   const { display } = state
+  if (state.awaitingOperand) {
+    return { ...state, display: '-0', overwrite: false, awaitingOperand: false }
+  }
   if (display.startsWith('-')) {
     return { ...state, display: display.slice(1) }
   }
@@ -151,20 +170,29 @@ function append(state: CalculatorState, text: string): CalculatorState {
 function chooseOperator(state: CalculatorState, operation: BinaryOperation): CalculatorState {
   const { pendingOperation } = state
   if (!pendingOperation) {
-    return { ...state, pendingOperation: { operation, left: toOperand(state.display) }, overwrite: true }
+    return {
+      ...state,
+      pendingOperation: { operation, left: toOperand(state.display) },
+      overwrite: true,
+      awaitingOperand: true,
+    }
   }
-  if (state.overwrite) {
+  if (state.awaitingOperand) {
     return { ...state, pendingOperation: { ...pendingOperation, operation } }
   }
   return startRequest(state, completePending(state, pendingOperation), operation)
 }
 
+function applyUnary(state: CalculatorState, operation: UnaryOperation): CalculatorState {
+  return startRequest(state, { operation, a: toOperand(state.display) }, null, true)
+}
+
 function equals(state: CalculatorState): CalculatorState {
   const { pendingOperation } = state
-  if (!pendingOperation || state.overwrite) {
+  if (!pendingOperation || state.awaitingOperand) {
     return state
   }
-  return startRequest(state, completePending(state, pendingOperation), null)
+  return guardLength(state, (s) => startRequest(s, completePending(s, pendingOperation), null))
 }
 
 function completePending(state: CalculatorState, pending: PendingOperation): CalculationRequest {
@@ -175,23 +203,28 @@ function startRequest(
   state: CalculatorState,
   request: CalculationRequest,
   nextOperation: BinaryOperation | null,
+  keepsPending = false,
 ): CalculatorState {
   return {
     ...state,
-    inFlight: { id: state.nextRequestId, request, nextOperation },
+    inFlight: { id: state.nextRequestId, request, nextOperation, keepsPending },
     nextRequestId: state.nextRequestId + 1,
   }
 }
 
 function applyResult(state: CalculatorState, result: string): CalculatorState {
-  const next = state.inFlight?.nextOperation ?? null
-  return {
-    ...state,
-    display: result,
-    overwrite: true,
-    inFlight: null,
-    pendingOperation: next ? { operation: next, left: result } : null,
+  const finished = { ...state, display: result, overwrite: true, inFlight: null }
+  if (state.inFlight?.keepsPending) {
+    return { ...finished, awaitingOperand: false }
   }
+  const next = state.inFlight?.nextOperation ?? null
+  if (!next) {
+    return { ...finished, pendingOperation: null, awaitingOperand: false }
+  }
+  if (isTooLongToUse(result)) {
+    return applyError(finished, 'RESULT_TOO_LONG_TO_CONTINUE')
+  }
+  return { ...finished, pendingOperation: { operation: next, left: result }, awaitingOperand: true }
 }
 
 function applyError(state: CalculatorState, code: ErrorCode): CalculatorState {
@@ -199,6 +232,7 @@ function applyError(state: CalculatorState, code: ErrorCode): CalculatorState {
     ...state,
     display: '0',
     overwrite: true,
+    awaitingOperand: false,
     inFlight: null,
     pendingOperation: null,
     errorCode: code,

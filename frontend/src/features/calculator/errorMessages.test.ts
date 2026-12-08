@@ -13,6 +13,7 @@ const userFixableCodes: ErrorCode[] = [
   'OPERAND_TOO_LONG',
   'NETWORK_ERROR',
   'TIMEOUT',
+  'RESULT_TOO_LONG_TO_CONTINUE',
 ]
 
 describe('ERROR_MESSAGES', () => {
